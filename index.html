@@ -26,6 +26,7 @@
       border: 3px solid #3b4b75;
       box-shadow: 0 0 40px rgba(56, 189, 248, 0.25);
       background-color: #0f1322;
+      overflow: hidden;
     }
 
     canvas {
@@ -35,97 +36,61 @@
       image-rendering: pixelated;
     }
 
-    /* UI หน้าจอเมนูหลัก (Title Screen) */
+    /* พื้นหลังหน้าเมนูหลัก ใช้รูปภาพจริงของคุณ */
     #titleUI {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
       height: 100%;
-      pointer-events: none;
+      background-image: url('cover.png');
+      background-size: cover;
+      background-position: center;
     }
 
-    .quote-box {
-      position: absolute;
-      top: 28px;
-      left: 110px;
-      font-size: 14px;
-      color: #e2e8f0;
-      text-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
-      line-height: 1.5;
-    }
-
-    .title-logo {
-      position: absolute;
-      top: 90px;
-      right: 45px;
-      text-align: center;
-      pointer-events: none;
-    }
-
-    .title-sub-top {
-      font-size: 16px;
-      letter-spacing: 4px;
-      color: #bae6fd;
-      text-shadow: 0 0 10px #38bdf8;
-    }
-
-    .title-main {
-      font-size: 54px;
-      font-weight: 700;
-      color: #ffffff;
-      line-height: 1;
-      text-shadow: 0 0 18px #38bdf8, 0 0 35px #0284c7;
-      margin: 4px 0;
-    }
-
-    .title-sub-bottom {
-      font-size: 12px;
-      letter-spacing: 3px;
-      color: #94a3b8;
-    }
-
+    /* ปุ่มเมนูวางทับตำแหน่งปุ่มในรูปภาพ */
     .menu-buttons {
       position: absolute;
-      bottom: 35px;
-      right: 45px;
+      bottom: 22px;
+      right: 36px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      width: 210px;
-      pointer-events: auto;
+      gap: 6px;
+      width: 185px;
     }
 
     .menu-btn {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid #38bdf8;
-      box-shadow: inset 0 0 10px rgba(56, 189, 248, 0.2);
-      color: #f8fafc;
-      padding: 6px 14px;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      color: #ffffff;
+      padding: 5px 10px;
       cursor: pointer;
       text-align: center;
       transition: all 0.2s;
       display: flex;
       flex-direction: column;
       align-items: center;
+      border-radius: 4px;
     }
 
     .menu-btn:hover {
-      background: rgba(56, 189, 248, 0.25);
-      box-shadow: 0 0 15px rgba(56, 189, 248, 0.7), inset 0 0 12px rgba(56, 189, 248, 0.5);
-      transform: translateX(-4px);
+      background: rgba(56, 189, 248, 0.35);
+      border-color: #7dd3fc;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.8);
+      transform: scale(1.03);
     }
 
     .menu-btn-th {
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 600;
-      letter-spacing: 1px;
+      letter-spacing: 0.5px;
     }
 
     .menu-btn-en {
-      font-size: 9px;
-      color: #7dd3fc;
-      letter-spacing: 2px;
+      font-size: 8px;
+      color: #bae6fd;
+      letter-spacing: 1.5px;
     }
 
     /* ปุ่มควบคุมตอนอยู่ในฉากห้องพักฟื้น */
@@ -150,7 +115,7 @@
       border-color: #38bdf8;
     }
 
-    /* หน้าต่างแจ้งเตือนเล็กๆ */
+    /* หน้าต่างแจ้งเตือน */
     #modalBox {
       display: none;
       position: absolute;
@@ -161,8 +126,9 @@
       border: 2px solid #38bdf8;
       padding: 20px 30px;
       text-align: center;
-      box-shadow: 0 0 30px rgba(0,0,0,0.8);
+      box-shadow: 0 0 30px rgba(0,0,0,0.9);
       z-index: 10;
+      border-radius: 6px;
     }
   </style>
 </head>
@@ -171,19 +137,8 @@
   <div class="game-container">
     <canvas id="gameCanvas" width="320" height="180"></canvas>
 
-    <!-- UI หน้าจอเมนูหลัก -->
+    <!-- หน้าจอเมนูหลัก (แสดงรูป cover.png ของคุณ) -->
     <div id="titleUI">
-      <div class="quote-box">
-        “ถ้าคุณเรียนรู้ความรักได้<br>
-        คุณจะไม่ทิ้งฉันไปใช่ไหม?”
-      </div>
-
-      <div class="title-logo">
-        <div class="title-sub-top">ANDROID</div>
-        <div class="title-main">NO.09</div>
-        <div class="title-sub-bottom">— THE LAST MEMORY —</div>
-      </div>
-
       <div class="menu-buttons">
         <button class="menu-btn" onclick="startGame()">
           <span class="menu-btn-th">▶ เริ่มเกม</span>
@@ -223,24 +178,10 @@
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
-    let currentScene = 'title'; // 'title' หรือ 'room'
+    let currentScene = 'title';
     let timeOfDay = 'morning';
     let glitchTimer = 0;
-    let frameCount = 0;
 
-    // ละอองแสงและกลีบดอกไม้หน้าเมนูหลัก
-    let petals = [];
-    for (let i = 0; i < 25; i++) {
-      petals.push({
-        x: Math.random() * 320,
-        y: Math.random() * 180,
-        speedX: (Math.random() - 0.3) * 0.25,
-        speedY: Math.random() * 0.2 + 0.1,
-        size: Math.random() > 0.5 ? 2 : 1
-      });
-    }
-
-    // ละอองฝุ่นในห้องพักฟื้น
     let dustParticles = [];
     for (let i = 0; i < 20; i++) {
       dustParticles.push({
@@ -256,117 +197,6 @@
       ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
     }
 
-    // ==========================================
-    // 1. วาดฉากหน้าแรก (Title Screen Pixel Art)
-    // ==========================================
-    function drawTitleScreen() {
-      // ท้องฟ้ายามค่ำคืนโทนน้ำเงิน-ม่วงเข้ม
-      drawPixelRect(0, 0, 320, 180, '#12172b');
-      drawPixelRect(0, 40, 320, 140, '#1a203b');
-      drawPixelRect(0, 100, 320, 80, '#252b4d');
-
-      // ดวงจันทร์ขนาดใหญ่ด้านหลัง
-      ctx.fillStyle = '#cbe4ff';
-      ctx.beginPath();
-      ctx.arc(145, 55, 42, 0, Math.PI * 2);
-      ctx.fill();
-      // เงาบนดวงจันทร์
-      ctx.fillStyle = '#9ac5f4';
-      ctx.beginPath();
-      ctx.arc(135, 50, 12, 0, Math.PI * 2);
-      ctx.arc(158, 65, 8, 0, Math.PI * 2);
-      ctx.fill();
-
-      // หอคอยศูนย์วิจัยไซไฟในระยะไกล
-      drawPixelRect(138, 45, 4, 85, '#3b4b75');
-      drawPixelRect(125, 65, 30, 3, '#4f6499');
-      drawPixelRect(130, 85, 20, 3, '#4f6499');
-      drawPixelRect(139, 32, 2, 13, '#7dd3fc'); // เสาอากาศเรืองแสง
-
-      // โครงกระจกหน้าต่างบานใหญ่ด้านหลัง
-      drawPixelRect(105, 0, 3, 140, '#0b0e1a');
-      drawPixelRect(175, 0, 3, 140, '#0b0e1a');
-      drawPixelRect(230, 0, 3, 140, '#0b0e1a');
-
-      // เงาของ ดร. เอเดรียน ยืนหันหลังมองจันทร์ (ฝั่งขวา)
-      drawPixelRect(195, 52, 14, 14, '#2c3559'); // ผมดำ
-      drawPixelRect(193, 56, 3, 4, '#7dd3fc');   // แสงสะท้อนกรอบแว่น
-      drawPixelRect(188, 66, 28, 55, '#36416b'); // เสื้อกาวน์สีอ่อนในเงามืด
-
-      // จอมอนิเตอร์ฝั่งซ้าย (NO.09 และคลื่นหัวใจ)
-      drawPixelRect(0, 20, 45, 35, '#090d1a');
-      drawPixelRect(2, 22, 41, 31, '#132a4a');
-      // ตัวหนังสือ NO.09 บนจอ
-      ctx.fillStyle = '#38bdf8';
-      ctx.font = '8px monospace';
-      ctx.fillText('NO.09', 8, 38);
-
-      // จอคลื่นหัวใจด้านล่างซ้าย
-      drawPixelRect(0, 62, 48, 38, '#090d1a');
-      drawPixelRect(2, 64, 44, 34, '#132a4a');
-      // เส้นกราฟชีพจรขยับตามเวลา
-      ctx.strokeStyle = '#7dd3fc';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(4, 81);
-      ctx.lineTo(16, 81);
-      let pulse = Math.sin(frameCount * 0.15) * 8;
-      ctx.lineTo(20, 81 - pulse);
-      ctx.lineTo(24, 81 + pulse);
-      ctx.lineTo(28, 81);
-      ctx.lineTo(44, 81);
-      ctx.stroke();
-
-      // ตัวละคร ไนน์ (No.09) นั่งอยู่ฝั่งซ้ายกลาง (สไตล์ Pixel Art)
-      // ผมยาวสีขาวเงินพลิ้วไหว
-      drawPixelRect(75, 48, 34, 65, '#cbd5e1');
-      drawPixelRect(70, 60, 44, 55, '#e2e8f0');
-      // กิ๊บติดผมสามเหลี่ยมสีฟ้า
-      drawPixelRect(102, 52, 5, 5, '#38bdf8');
-      // ใบหน้าและดวงตาสีม่วง
-      drawPixelRect(82, 55, 18, 16, '#ffe4e6');
-      drawPixelRect(85, 62, 3, 3, '#7e22ce'); // ตาซ้าย
-      drawPixelRect(94, 62, 3, 3, '#7e22ce'); // ตาขวา
-      // ชุดสีดำและเสื้อแจ็กเก็ตสีขาวตัวใหญ่
-      drawPixelRect(82, 72, 18, 28, '#1e293b'); // ชุดด้านในสีดำ
-      drawPixelRect(72, 75, 12, 32, '#f8fafc'); // แจ็กเก็ตขาวฝั่งซ้าย
-      drawPixelRect(98, 75, 14, 32, '#f8fafc'); // แจ็กเก็ตขาวฝั่งขวา
-      drawPixelRect(102, 85, 6, 4, '#0f172a');  // ป้าย 09 บนแขนเสื้อ
-
-      // ตุ๊กตาหุ่นยนต์สุนัข NO.09 มุมซ้ายล่าง
-      drawPixelRect(8, 130, 28, 22, '#e2e8f0'); // หัวตุ๊กตา
-      drawPixelRect(4, 135, 5, 14, '#cbd5e1');  // หูซ้าย
-      drawPixelRect(35, 135, 5, 14, '#cbd5e1'); // หูขวา
-      drawPixelRect(12, 134, 20, 12, '#0f172a'); // หน้าจอสีดำ
-      // ตายิ้มพิกเซลสีฟ้า ^_^
-      drawPixelRect(15, 139, 3, 2, '#38bdf8');
-      drawPixelRect(26, 139, 3, 2, '#38bdf8');
-      // โบว์สีฟ้าและลำตัว
-      drawPixelRect(18, 152, 8, 4, '#2563eb');
-      drawPixelRect(11, 156, 22, 24, '#f8fafc');
-
-      // พุ่มดอกไม้สีขาวด้านล่าง
-const flowerPositions = new Array(45, 70, 120, 150, 185, 220);
-      flowerPositions.forEach((fx, idx) => {
-        let fy = 165 + (idx % 2) * 5;
-        drawPixelRect(fx - 4, fy - 4, 12, 12, '#1e293b'); // ใบไม้เข้ม
-        drawPixelRect(fx, fy, 6, 6, '#ffffff');          // กลีบดอกสีขาว
-        drawPixelRect(fx + 2, fy + 2, 2, 2, '#fde047');  // เกสรสีเหลือง
-      });
-
-      // กลีบดอกไม้และละอองแสงลอยไปมา
-      petals.forEach(p => {
-        p.x += p.speedX;
-        p.y += p.speedY;
-        if (p.y > 180) { p.y = 0; p.x = Math.random() * 320; }
-        if (p.x > 320) p.x = 0;
-        drawPixelRect(p.x, p.y, p.size, p.size, p.size === 2 ? '#f8fafc' : '#7dd3fc');
-      });
-    }
-
-    // ==========================================
-    // 2. วาดฉากห้องพักฟื้น (The Recovery Room)
-    // ==========================================
     function drawRoomScene() {
       const wallColor = timeOfDay === 'morning' ? '#f5efe6' : '#2a2d3d';
       const wallShadow = timeOfDay === 'morning' ? '#e6dec8' : '#1f222e';
@@ -463,9 +293,6 @@ const flowerPositions = new Array(45, 70, 120, 150, 185, 220);
       }
     }
 
-    // ==========================================
-    // 3. ระบบควบคุมการเปลี่ยนฉาก
-    // ==========================================
     function startGame() {
       currentScene = 'room';
       document.getElementById('titleUI').style.display = 'none';
@@ -490,15 +317,10 @@ const flowerPositions = new Array(45, 70, 120, 150, 185, 220);
     }
 
     function gameLoop() {
-      frameCount++;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      if (currentScene === 'title') {
-        drawTitleScreen();
-      } else {
+      if (currentScene === 'room') {
         drawRoomScene();
       }
-
       requestAnimationFrame(gameLoop);
     }
 
