@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <title>ANDROID NO.09 - The Last Memory</title>
+  <title>ANDROID NO.09 - Research Facility Map</title>
   <style>
     @import url('https://googleapis.com');
 
@@ -29,102 +29,203 @@
       overflow: hidden;
     }
 
-    /* แอนิเมชันทำให้ภาพหน้าปกขยับหายใจและลอยเบาๆ */
     @keyframes coverBreathe {
       0% { transform: scale(1.02) translateY(0px); }
       50% { transform: scale(1.04) translateY(-4px); }
       100% { transform: scale(1.02) translateY(0px); }
     }
 
-    /* พื้นหลังหน้าเมนูหลัก ใช้รูปภาพจริงของคุณ */
+    /* หน้าจอเมนูหลัก */
     #titleUI {
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      /* นำชื่อไฟล์รูปของคุณมาใส่แทนคำด้านล่างนี้ */
-      background-image: url('file_00000000572c8211a7d1971a2e48416d.png');
+      top: 0; left: 0; width: 100%; height: 100%;
       background-size: 100% 100%;
-      background-position: center;
       animation: coverBreathe 6s ease-in-out infinite;
+      z-index: 10;
     }
 
-    /* ปุ่มกดแบบใส วางทาบพอดีกับปุ่มในรูปภาพ ไม่บังตัวหนังสือเดิม */
     .menu-hotspots {
       position: absolute;
-      top: 222px;
-      right: 34px;
-      width: 185px;
-      height: 205px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      z-index: 5;
+      top: 222px; right: 34px; width: 185px; height: 205px;
+      display: flex; flex-direction: column; justify-content: space-between;
     }
 
     .hotspot-btn {
-      width: 100%;
-      height: 36px;
-      background: transparent;
-      border: 1px solid transparent;
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      width: 100%; height: 36px;
+      background: transparent; border: 1px solid transparent; border-radius: 6px;
+      cursor: pointer; transition: all 0.2s ease;
     }
 
-    .hotspot-btn:hover, .hotspot-btn:active {
+    .hotspot-btn:hover {
       background: rgba(56, 189, 248, 0.2);
       border-color: rgba(125, 211, 252, 0.9);
-      box-shadow: 0 0 15px rgba(56, 189, 248, 0.7), inset 0 0 10px rgba(56, 189, 248, 0.5);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.7);
+    }
+
+    /* หน้าจอเล่นเกม (แสดงฉากห้องต่างๆ) */
+    #gameScreen {
+      display: none;
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background-size: 100% 100%;
+      transition: background-image 0.4s ease;
+    }
+
+    /* ฟิลเตอร์แสงตามเวลา */
+    #timeOverlay {
+      position: absolute;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      transition: background 1.5s ease;
+      z-index: 2;
+    }
+
+    /* แถบปุ่มย้ายห้อง (ด้านบน) */
+    #mapNav {
+      position: absolute;
+      top: 10px; left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #38bdf8;
+      padding: 6px 10px;
+      border-radius: 8px;
+      z-index: 8;
+      width: 750px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+    }
+
+    .nav-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: #334155;
+      border-color: #38bdf8;
+    }
+
+    .nav-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #7dd3fc;
+      font-weight: bold;
+    }
+
+    .nav-btn.danger {
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+    .nav-btn.danger.active {
+      background: #b91c1c;
+      color: #ffffff;
+    }
+
+    /* แถบสถานะมุมซ้ายล่าง (เหนือกล่องข้อความ) */
+    #statusBadge {
+      position: absolute;
+      top: 56px; left: 16px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #475569;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      z-index: 7;
+      display: flex;
+      gap: 15px;
+    }
+
+    /* จุดกดสำรวจในแต่ละห้อง */
+    .room-hotspot {
+      position: absolute;
+      border: 1px dashed rgba(255, 255, 255, 0.5);
+      background: rgba(56, 189, 248, 0.15);
+      border-radius: 6px;
+      cursor: pointer;
+      z-index: 5;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: rgba(255,255,255,0.85);
+      text-shadow: 0 1px 3px #000;
+    }
+
+    .room-hotspot:hover {
+      background: rgba(56, 189, 248, 0.4);
+      border-color: #38bdf8;
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.9);
+      transform: scale(1.03);
+    }
+
+    /* กล่องข้อความสนทนา */
+    #dialogueBox {
+      display: none;
+      position: absolute;
+      bottom: 14px; left: 50%;
+      transform: translateX(-50%);
+      width: 740px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid #38bdf8;
+      border-radius: 8px;
+      padding: 12px 18px;
+      z-index: 9;
+      box-shadow: 0 0 25px rgba(0,0,0,0.9);
+    }
+
+    #speakerName {
+      color: #7dd3fc;
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    #dialogueText {
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .next-btn {
+      float: right;
+      background: #0284c7;
+      color: white;
+      border: none;
+      padding: 5px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 13px;
     }
 
     canvas {
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      image-rendering: pixelated;
+      top: 0; left: 0; width: 100%; height: 100%;
       pointer-events: none;
-      z-index: 2;
+      z-index: 11;
     }
 
-    /* ปุ่มควบคุมตอนอยู่ในฉากห้องพักฟื้น */
-    #roomControls {
-      display: none;
-      margin-top: 15px;
-      gap: 10px;
-    }
-
-    .ctrl-btn {
-      background-color: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #475569;
-      padding: 8px 16px;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 14px;
-    }
-
-    .ctrl-btn:hover {
-      background-color: #334155;
-      border-color: #38bdf8;
-    }
-
-    /* หน้าต่างแจ้งเตือน */
     #modalBox {
       display: none;
       position: absolute;
-      top: 50%;
-      left: 50%;
+      top: 50%; left: 50%;
       transform: translate(-50%, -50%);
-      background: rgba(15, 23, 42, 0.95);
+      background: rgba(15, 23, 42, 0.96);
       border: 2px solid #38bdf8;
       padding: 20px 30px;
       text-align: center;
-      box-shadow: 0 0 30px rgba(0,0,0,0.9);
-      z-index: 10;
+      z-index: 20;
       border-radius: 6px;
     }
   </style>
@@ -135,236 +236,311 @@
     <!-- หน้าจอเมนูหลัก -->
     <div id="titleUI">
       <div class="menu-hotspots">
-        <button class="hotspot-btn" title="เริ่มเกม" onclick="startGame()"></button>
-        <button class="hotspot-btn" title="โหลดเกม" onclick="showNotice('ยังไม่มีข้อมูลเซฟในระบบ (No Save Data)')"></button>
-        <button class="hotspot-btn" title="ตั้งค่า" onclick="showNotice('ระดับเสียง: 100% | ความเร็วข้อความ: ปกติ')"></button>
-        <button class="hotspot-btn" title="เกี่ยวกับเกม" onclick="showNotice('ANDROID NO.09: โปรเจกต์เกมแนว 2D Narrative RPG & Sci-Fi Mystery')"></button>
-        <button class="hotspot-btn" title="ออกเกม" onclick="showNotice('ขอบคุณที่แวะเข้ามาในความทรงจำของหมายเลข 09')"></button>
+        <button class="hotspot-btn" onclick="startGame()"></button>
+        <button class="hotspot-btn" onclick="showNotice('ยังไม่มีข้อมูลเซฟในระบบ')"></button>
+        <button class="hotspot-btn" onclick="showNotice('ระดับเสียง: 100% | ความเร็วข้อความ: ปกติ')"></button>
+        <button class="hotspot-btn" onclick="showNotice('ANDROID NO.09 - THE LAST MEMORY')"></button>
+        <button class="hotspot-btn" onclick="showNotice('ขอบคุณที่แวะเข้ามาในความทรงจำของหมายเลข 09')"></button>
       </div>
     </div>
 
-    <!-- เลเยอร์สำหรับวาดเอฟเฟกต์ขยับได้ และฉากห้องพักฟื้น -->
+    <!-- หน้าจอสำรวจศูนย์วิจัย -->
+    <div id="gameScreen">
+      <div id="timeOverlay"></div>
+
+      <!-- แถบปุ่มย้ายห้อง -->
+      <div id="mapNav">
+        <button class="nav-btn active" id="btn-recovery" onclick="changeRoom('recovery')">🛏️ ห้องพักฟื้น</button>
+        <button class="nav-btn" id="btn-kitchen" onclick="changeRoom('kitchen')">🍵 ห้องครัว</button>
+        <button class="nav-btn" id="btn-greenhouse" onclick="changeRoom('greenhouse')">🌿 เรือนกระจก</button>
+        <button class="nav-btn" id="btn-office" onclick="changeRoom('office')">💻 ห้องทำงานเอเดรียน</button>
+        <button class="nav-btn" id="btn-planetarium" onclick="changeRoom('planetarium')">🌌 ท้องฟ้าจำลอง</button>
+        <button class="nav-btn danger" id="btn-sublevel" onclick="changeRoom('sublevel')">⚠️ ชั้นใต้ดิน 09</button>
+      </div>
+
+      <!-- แถบแสดงชื่อห้องและค่าสถานะ -->
+      <div id="statusBadge">
+        <span id="roomTitle" style="color:#fde047; font-weight:bold;">📍 ห้องพักฟื้น (The Recovery Room)</span>
+        <span>♥ Empathy: <b id="empVal" style="color:#f472b6;">0</b></span>
+        <span>👁️ Truth: <b id="truthVal" style="color:#38bdf8;">0</b></span>
+        <span style="cursor:pointer; color:#94a3b8;" onclick="toggleTime()">[สลับ เช้า/ค่ำ]</span>
+      </div>
+
+      <!-- พื้นที่วางจุดกดสำรวจ (Hotspots) ของแต่ละห้อง -->
+      <div id="hotspotsLayer"></div>
+
+      <!-- กล่องข้อความสนทนา -->
+      <div id="dialogueBox">
+        <div id="speakerName">...</div>
+        <div id="dialogueText">...</div>
+        <button class="next-btn" onclick="closeDialogue()">ปิด / ถัดไป ▶</button>
+      </div>
+    </div>
+
     <canvas id="gameCanvas" width="320" height="180"></canvas>
 
-    <!-- กล่องข้อความแจ้งเตือน -->
     <div id="modalBox">
       <p id="modalText" style="margin-bottom: 15px; font-size: 14px;"></p>
-      <button class="ctrl-btn" onclick="closeModal()">ตกลง</button>
+      <button class="next-btn" style="float:none;" onclick="closeModal()">ตกลง</button>
     </div>
   </div>
 
-  <!-- ปุ่มทดสอบเมื่อเข้าสู่ฉากห้องพักฟื้นแล้ว -->
-  <div id="roomControls">
-    <button class="ctrl-btn" onclick="setTime('morning')">☀️ ช่วงเช้า (สดใส)</button>
-    <button class="ctrl-btn" onclick="setTime('night')">🌙 ช่วงกลางคืน (อบอุ่น)</button>
-    <button class="ctrl-btn" onclick="triggerGlitch()">⚡ ทดสอบ Glitch</button>
-    <button class="ctrl-btn" onclick="backToTitle()">🏠 กลับหน้าเมนูหลัก</button>
-  </div>
-
   <script>
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
+    // ========================================================
+    // IMAGE CONFIG: แก้ชื่อไฟล์รูปทั้งหมดให้ตรงกับใน GitHub ของคุณ
+    // ========================================================
+    const IMAGES = {
+      cover: 'file_00000000572c8211a7d1971a2e48416d.png',
+      recovery_closed: 'Screenshot_20261216_150406_Google.jpg',
+      recovery_open: 'Screenshot_20261216_150406_Google.jpg',
+      kitchen: '1797409760637.jpg',
+      greenhouse: '1797409763235.jpg',
+      office: '1797409765313.jpg',
+      planetarium: '1797409767107.jpg',
+      sublevel: '1797409769155.jpg'
+    };
+
+    document.getElementById('titleUI').style.backgroundImage = `url('${IMAGES.cover}')`;
 
     let currentScene = 'title';
-    let timeOfDay = 'morning';
-    let glitchTimer = 0;
-    let frameCount = 0;
+    let currentRoom = 'recovery';
+    let isDoorOpen = false;
+    let isNight = false;
+    let empathy = 0;
+    let truth = 0;
 
-    // ละอองแสงและกลีบดอกไม้หน้าเมนูหลัก
-    let petals = [];
-    for (let i = 0; i < 35; i++) {
-      petals.push({
-        x: Math.random() * 320,
-        y: Math.random() * 180,
-        speedX: (Math.random() - 0.2) * 0.25,
-        speedY: Math.random() * 0.2 + 0.08,
-        size: Math.random() > 0.6 ? 2 : 1,
-        type: Math.random() > 0.4 ? 'light' : 'petal'
-      });
-    }
-
-    // ละอองฝุ่นในห้องพักฟื้น
-    let dustParticles = [];
-    for (let i = 0; i < 20; i++) {
-      dustParticles.push({
-        x: Math.random() * 320,
-        y: Math.random() * 140,
-        speedX: (Math.random() - 0.5) * 0.15,
-        speedY: (Math.random() - 0.5) * 0.15
-      });
-    }
-
-    function drawPixelRect(x, y, w, h, color) {
-      ctx.fillStyle = color;
-      ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
-    }
-
-    // เอฟเฟกต์ขยับได้บนหน้าปก
-    function drawTitleEffects() {
-      // เส้นกราฟชีพจรสีฟ้าเรืองแสงขยับทับบนหน้าจอฝั่งซ้าย
-      ctx.strokeStyle = 'rgba(125, 211, 252, 0.9)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(6, 75);
-      ctx.lineTo(18, 75);
-      let pulse = Math.sin(frameCount * 0.18) * 6;
-      ctx.lineTo(22, 75 - pulse);
-      ctx.lineTo(25, 75 + pulse);
-      ctx.lineTo(29, 75);
-      ctx.lineTo(42, 75);
-      ctx.stroke();
-
-      // ไฟกระพริบบนยอดหอคอยไซไฟ
-      let towerGlow = (Math.sin(frameCount * 0.08) + 1) / 2;
-      ctx.fillStyle = `rgba(125, 211, 252, ${towerGlow * 0.9})`;
-      ctx.fillRect(142, 30, 2, 2);
-
-      // กลีบดอกไม้และละอองแสงลอยไปมา
-      petals.forEach(p => {
-        p.x += p.speedX + Math.sin(frameCount * 0.03 + p.y) * 0.05;
-        p.y += p.speedY;
-        if (p.y > 180) { p.y = -2; p.x = Math.random() * 320; }
-        if (p.x > 320) p.x = 0;
-        if (p.x < 0) p.x = 320;
-
-        if (p.type === 'petal') {
-          drawPixelRect(p.x, p.y, 2, 1, 'rgba(255, 255, 255, 0.9)');
-        } else {
-          drawPixelRect(p.x, p.y, p.size, p.size, 'rgba(125, 211, 252, 0.8)');
-        }
-      });
-    }
-
-    // วาดฉากห้องพักฟื้น
-    function drawRoomScene() {
-      const wallColor = timeOfDay === 'morning' ? '#f5efe6' : '#2a2d3d';
-      const wallShadow = timeOfDay === 'morning' ? '#e6dec8' : '#1f222e';
-      drawPixelRect(0, 0, 320, 140, wallColor);
-      drawPixelRect(0, 0, 320, 10, wallShadow);
-      drawPixelRect(0, 134, 320, 6, wallShadow);
-
-      const floorBase = timeOfDay === 'morning' ? '#d4b483' : '#3d332a';
-      const floorLine = timeOfDay === 'morning' ? '#bfa071' : '#2b241d';
-      drawPixelRect(0, 140, 320, 40, floorBase);
-      for (let y = 140; y < 180; y += 8) {
-        drawPixelRect(0, y, 320, 1, floorLine);
+    // ข้อมูลจุดกดสำรวจ (Hotspots) ตามตำแหน่งจริงของแต่ละภาพ
+    const roomData = {
+      recovery: {
+        title: '📍 ห้องพักฟื้น (The Recovery Room)',
+        bg: () => isDoorOpen ? IMAGES.recovery_open : IMAGES.recovery_closed,
+        hotspots: [
+          {
+            label: 'ประตูห้อง', top: 85, left: 35, w: 90, h: 290,
+            action: () => {
+              isDoorOpen = !isDoorOpen;
+              document.getElementById('gameScreen').style.backgroundImage = `url('${roomData.recovery.bg()}')`;
+              if (isDoorOpen) {
+                showDialogue('ดร. เอเดรียน เวล', '"จะออกไปเดินเล่นข้างนอกเหรอไนน์? อย่าเดินไปไกลเกินล่ะ ศูนย์วิจัยนี้กว้างมาก"');
+              } else {
+                showDialogue('ไนน์ (No.09)', 'ประตูปิดลงแล้ว... สามารถเลือกห้องที่ต้องการไปจากแถบเมนูด้านบนได้เลย');
+              }
+            }
+          },
+          {
+            label: 'สมุดวาดภาพ', top: 230, left: 245, w: 75, h: 110,
+            action: () => {
+              addStats(1, 0);
+              showDialogue('เบาะแส: สมุดวาดภาพ', 'ในลิ้นชักหัวเตียงมีสมุดวาดรูปเล่มเก่า เอเดรียนเคยจับมือสอนคุณวาดรูปดอกไม้สีขาวที่นี่');
+            }
+          },
+          {
+            label: 'เครื่องวัดชีพจร', top: 195, left: 465, w: 55, h: 120,
+            action: () => {
+              addStats(0, 1);
+              showDialogue('เบาะแส: เครื่องวัดชีพจร', 'เส้นกราฟวิ่งเป็นจังหวะปกติ... แต่คุณกลับไม่ได้ยินเสียงหัวใจตัวเองเต้นเลย');
+            }
+          }
+        ]
+      },
+      kitchen: {
+        title: '📍 ห้องครัวและมุมชงชา (The Kitchen)',
+        bg: () => IMAGES.kitchen,
+        hotspots: [
+          {
+            label: 'ชุดชงชา', top: 185, left: 345, w: 100, h: 60,
+            action: () => {
+              addStats(1, 0);
+              showDialogue('มุมชงชาคาโมมายล์', 'กาน้ำชากระเบื้องยังอุ่นอยู่ บนโต๊ะบาร์ฝั่งขวามีถ้วยชาวางเตรียมไว้ 2 ใบสำหรับคุณและเอเดรียน');
+            }
+          },
+          {
+            label: 'ถังขยะ', top: 280, left: 540, w: 55, h: 80,
+            action: () => {
+              addStats(0, 2);
+              showDialogue('เบาะแส: แผงยาในถังขยะ', 'ในถังขยะมีแผงยาแก้ปวดและซองกาแฟดำทิ้งอยู่เต็มไปหมด... ทำไม "แอนดรอยด์" อย่างเอเดรียนถึงต้องกินยาแก้ปวดด้วยนะ?');
+            }
+          },
+          {
+            label: 'ตู้เย็น', top: 125, left: 215, w: 110, h: 225,
+            action: () => {
+              addStats(0, 1);
+              showDialogue('เบาะแส: ตู้เย็น', 'ข้างในมีแต่อาหารสดสำหรับคนคนเดียว ส่วนกล่องอาหารของ "ไนน์" กลับมีแต่แคปซูลสารอาหารเหลว');
+            }
+          }
+        ]
+      },
+      greenhouse: {
+        title: '📍 เรือนกระจกดอกไม้สีขาว (The White Greenhouse)',
+        bg: () => IMAGES.greenhouse,
+        hotspots: [
+          {
+            label: 'แปลงดอกไม้สีขาว', top: 275, left: 410, w: 210, h: 110,
+            action: () => {
+              addStats(2, 0);
+              showDialogue('ดร. เอเดรียน เวล', '"ดอกไม้พวกนี้คุณเป็นคนปลูกเองกับมือ... คุณเคยบอกว่ากลิ่นของมันทำให้รู้สึกสงบที่สุด"');
+            }
+          },
+          {
+            label: 'ป้ายชื่อต้นไม้', top: 270, left: 535, w: 50, h: 40,
+            action: () => {
+              addStats(0, 2);
+              showDialogue('เบาะแส: ป้ายวันที่ปลูก', 'ตัวเลขบนป้ายไม้ระบุวันที่ปลูกเมื่อ 3 ปีก่อน... ทั้งที่คุณเพิ่งตื่นขึ้นมาได้ไม่กี่วัน');
+            }
+          }
+        ]
+      },
+      office: {
+        title: '📍 ห้องทำงานส่วนตัวของเอเดรียน (Dr. Adrian\'s Office)',
+        bg: () => IMAGES.office,
+        hotspots: [
+          {
+            label: 'จอมอนิเตอร์หลัก', top: 165, left: 390, w: 185, h: 90,
+            action: () => {
+              addStats(0, 2);
+              showDialogue('เบาะแส: โค้ดระบบ AI', 'หน้าจอแสดงโค้ดโปรแกรมจำลองคลื่นสมองมนุษย์ หัวข้อไฟล์เขียนว่า "Project 09: Memory Transfer"');
+            }
+          },
+          {
+            label: 'กรอบรูปบนโต๊ะ', top: 245, left: 565, w: 40, h: 45,
+            action: () => {
+              addStats(0, 3);
+              showDialogue('เบาะแสสำคัญ: รูปถ่ายเก่า', 'เป็นรูปถ่ายคู่ของ ดร. เอเดรียน กับใครบางคนที่มีหน้าตาและรอยยิ้มเหมือนคุณไม่มีผิดเพี้ยน...');
+            }
+          }
+        ]
+      },
+      planetarium: {
+        title: '📍 ห้องสังเกตการณ์ท้องฟ้าจำลอง (The Planetarium)',
+        bg: () => IMAGES.planetarium,
+        hotspots: [
+          {
+            label: 'ม้านั่งชมดาว', top: 265, left: 205, w: 220, h: 95,
+            action: () => {
+              addStats(2, 0);
+              showDialogue('ดร. เอเดรียน เวล', '"ถ้าวันหนึ่งเราออกไปจากที่นี่ได้... ผมอยากพาคุณไปดูดาวของจริงบนท้องฟ้าสักครั้งนะ ไนน์"');
+            }
+          },
+          {
+            label: 'แผงควบคุม', top: 260, left: 480, w: 160, h: 110,
+            action: () => {
+              addStats(0, 2);
+              showDialogue('เบาะแส: กล้องวงจรปิดภายนอก', 'เมื่อสลับหน้าจอจากภาพดวงดาวเป็นกล้องภายนอก กลับพบว่าศูนย์วิจัยนี้ตั้งอยู่กลางทะเลทรายที่รกร้างไร้ผู้คน');
+            }
+          }
+        ]
+      },
+      sublevel: {
+        title: '⚠️ ห้องทดลองลับชั้นใต้ดิน (Sub-Level 09: The Archive)',
+        bg: () => IMAGES.sublevel,
+        hotspots: [
+          {
+            label: 'แคปซูลหมายเลข 01-41', top: 135, left: 165, w: 170, h: 175,
+            action: () => {
+              addStats(0, 3);
+              showDialogue('ความจริงอันโหดร้าย', 'ในหลอดแก้วเต็มไปด้วยร่างแอนดรอยด์ต้นแบบที่เสียหายจากการถูกใช้งานซ้ำแล้วซ้ำเล่า... ทุกตัวมีใบหน้าเหมือนคุณทั้งหมด');
+            }
+          },
+          {
+            label: 'แท่นควบคุมการรีเซ็ต', top: 215, left: 325, w: 155, h: 120,
+            action: () => {
+              addStats(0, 3);
+              showDialogue('บันทึกการทดลองครั้งที่ 42', '"เป้าหมาย: สร้างคำบอกลาที่สมบูรณ์แบบ... เมื่อหมายเลข 09 เรียนรู้ความรักจนสมบูรณ์ ให้กดปุ่ม Reset เพื่อลบความทรงจำทั้งหมด"');
+            }
+          }
+        ]
       }
+    };
 
-      // หน้าต่าง
-      const skyColor = timeOfDay === 'morning' ? '#a8d8ea' : '#131624';
-      drawPixelRect(30, 25, 70, 65, '#8c7a6b');
-      drawPixelRect(34, 29, 62, 57, skyColor);
-      drawPixelRect(64, 29, 2, 57, '#8c7a6b');
-      drawPixelRect(34, 56, 62, 2, '#8c7a6b');
-
-      if (timeOfDay === 'morning') {
-        ctx.fillStyle = 'rgba(255, 248, 220, 0.25)';
-        ctx.beginPath();
-        ctx.moveTo(34, 29); ctx.lineTo(96, 29); ctx.lineTo(130, 140); ctx.lineTo(50, 140);
-        ctx.closePath();
-        ctx.fill();
-      }
-
-      // เตียงนอน
-      drawPixelRect(110, 85, 4, 58, '#7a8288');
-      drawPixelRect(185, 105, 4, 38, '#7a8288');
-      drawPixelRect(110, 122, 79, 6, '#7a8288');
-      drawPixelRect(114, 110, 71, 12, '#ffffff');
-      drawPixelRect(114, 118, 71, 4, '#dce3e6');
-      drawPixelRect(116, 104, 18, 6, '#f0f4f7');
-      drawPixelRect(138, 109, 47, 14, timeOfDay === 'morning' ? '#95b8d1' : '#3a4f66');
-
-      // โต๊ะข้างเตียงและโคมไฟ
-      drawPixelRect(195, 112, 24, 30, '#b5946b');
-      drawPixelRect(197, 115, 20, 10, '#9e7f59');
-      drawPixelRect(205, 119, 4, 2, '#f5efe6');
-      drawPixelRect(202, 108, 10, 4, '#5c586b');
-      drawPixelRect(206, 100, 2, 8, '#5c586b');
-      drawPixelRect(200, 92, 14, 8, timeOfDay === 'morning' ? '#e8d5b7' : '#ffdf85');
-
-      if (timeOfDay === 'night') {
-        ctx.fillStyle = 'rgba(255, 210, 100, 0.2)';
-        ctx.beginPath();
-        ctx.arc(207, 96, 35, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // ถ้วยชาคาโมมายล์
-      drawPixelRect(212, 109, 4, 3, '#ffffff');
-
-      // ช่องเสียบสายเคเบิลปริศนา
-      drawPixelRect(118, 72, 12, 10, '#b0b5ba');
-      drawPixelRect(121, 75, 6, 4, '#222222');
-      drawPixelRect(128, 74, 1, 1, glitchTimer > 0 ? '#ff3b3b' : '#4cd137');
-
-      // ชั้นวางของ
-      drawPixelRect(250, 50, 45, 4, '#9e7f59');
-      drawPixelRect(260, 42, 8, 8, '#d98a6c');
-      drawPixelRect(262, 36, 4, 6, '#6ab04c');
-      drawPixelRect(260, 38, 8, 2, '#6ab04c');
-      drawPixelRect(275, 46, 14, 4, '#546de5');
-      drawPixelRect(276, 42, 12, 4, '#e15f41');
-
-      // ประตู
-      drawPixelRect(265, 68, 38, 72, '#8c7a6b');
-      drawPixelRect(268, 71, 32, 69, '#b5946b');
-      drawPixelRect(272, 105, 3, 3, '#f5efe6');
-
-      if (timeOfDay === 'morning') {
-        dustParticles.forEach(p => {
-          p.x += p.speedX; p.y += p.speedY;
-          if (p.x < 30) p.x = 130; if (p.x > 130) p.x = 30;
-          if (p.y < 29) p.y = 135; if (p.y > 135) p.y = 29;
-          drawPixelRect(p.x, p.y, 1, 1, '#ffffff');
-        });
-      }
-
-      if (glitchTimer > 0) {
-        glitchTimer--;
-        for (let i = 0; i < 6; i++) {
-          let sliceY = Math.random() * 180;
-          let sliceH = Math.random() * 15 + 2;
-          let offsetX = (Math.random() - 0.5) * 20;
-          ctx.drawImage(canvas, 0, sliceY, 320, sliceH, offsetX, sliceY, 320, sliceH);
-        }
-        ctx.fillStyle = 'rgba(0, 255, 255, 0.15)';
-        ctx.fillRect(0, 0, 320, 180);
-      }
+    function addStats(emp, tru) {
+      empathy += emp;
+      truth += tru;
+      document.getElementById('empVal').innerText = empathy;
+      document.getElementById('truthVal').innerText = truth;
     }
 
     function startGame() {
-      currentScene = 'room';
+      currentScene = 'game';
       document.getElementById('titleUI').style.display = 'none';
-      document.getElementById('roomControls').style.display = 'flex';
+      document.getElementById('gameScreen').style.display = 'block';
+      changeRoom('recovery');
+      showDialogue('ระบบนำทางศูนย์วิจัย', 'คุณสามารถกดเลือกห้องต่างๆ จากแถบเมนูด้านบน และแตะที่จุดประในแต่ละห้องเพื่อสำรวจเบาะแสได้ทันทีครับ');
     }
 
-    function backToTitle() {
-      currentScene = 'title';
-      document.getElementById('titleUI').style.display = 'block';
-      document.getElementById('roomControls').style.display = 'none';
+    function changeRoom(roomKey) {
+      currentRoom = roomKey;
+      const data = roomData[roomKey];
+
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById('btn-' + roomKey).classList.add('active');
+
+      document.getElementById('gameScreen').style.backgroundImage = `url('${data.bg()}')`;
+      document.getElementById('roomTitle').innerText = data.title;
+      closeDialogue();
+
+      const layer = document.getElementById('hotspotsLayer');
+      layer.innerHTML = '';
+      data.hotspots.forEach(hs => {
+        const div = document.createElement('div');
+        div.className = 'room-hotspot';
+        div.style.top = hs.top + 'px';
+        div.style.left = hs.left + 'px';
+        div.style.width = hs.w + 'px';
+        div.style.height = hs.h + 'px';
+        div.innerText = hs.label;
+        div.onclick = hs.action;
+        layer.appendChild(div);
+      });
     }
 
-    function setTime(time) { timeOfDay = time; }
-    function triggerGlitch() { glitchTimer = 25; }
+    function toggleTime() {
+      isNight = !isNight;
+      const overlay = document.getElementById('timeOverlay');
+      if (isNight) {
+        overlay.style.background = 'rgba(10, 15, 45, 0.65)';
+      } else {
+        overlay.style.background = 'transparent';
+      }
+    }
+
+    function showDialogue(speaker, text) {
+      document.getElementById('speakerName').innerText = speaker;
+      document.getElementById('dialogueText').innerText = text;
+      document.getElementById('dialogueBox').style.display = 'block';
+    }
+
+    function closeDialogue() {
+      document.getElementById('dialogueBox').style.display = 'none';
+    }
 
     function showNotice(text) {
       document.getElementById('modalText').innerText = text;
       document.getElementById('modalBox').style.display = 'block';
     }
-    function closeModal() {
-      document.getElementById('modalBox').style.display = 'none';
+    function closeModal() { document.getElementById('modalBox').style.display = 'none'; }
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let petals = new Array();
+    for (let i = 0; i < 30; i++) {
+      petals.push({
+        x: Math.random() * 320, y: Math.random() * 180,
+        speedX: (Math.random() - 0.2) * 0.25, speedY: Math.random() * 0.2 + 0.08,
+        size: Math.random() > 0.6 ? 2 : 1
+      });
     }
 
     function gameLoop() {
-      frameCount++;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
       if (currentScene === 'title') {
-        drawTitleEffects();
-      } else {
-        drawRoomScene();
+        petals.forEach(p => {
+          p.x += p.speedX; p.y += p.speedY;
+          if (p.y > 180) { p.y = -2; p.x = Math.random() * 320; }
+          if (p.x > 320) p.x = 0;
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.8)';
+          ctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
+        });
       }
-
       requestAnimationFrame(gameLoop);
     }
 
