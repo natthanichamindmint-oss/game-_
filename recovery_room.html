@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>Project 09 - The Recovery Room (Pixel Art Background)</title>
+  <style>
+    body {
+      margin: 0;
+      background-color: #1a1a24;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: 'Courier New', Courier, monospace;
+      color: #f4efe6;
+    }
+    canvas {
+      border: 4px solid #3c3a47;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      image-rendering: pixelated; /* บังคับให้ภาพคมชัดแบบพิกเซลอาร์ต */
+      width: 800px;
+      height: 450px;
+    }
+    .controls {
+      margin-top: 15px;
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      background-color: #3c3a47;
+      color: #f4efe6;
+      border: 2px solid #5c586b;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    button:hover {
+      background-color: #5c586b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ตั้งความละเอียดพิกเซลแท้ที่ 320x180 (สัดส่วน 16:9 ยอดนิยมของเกม Pixel Art) -->
+  <canvas id="gameCanvas" width="320" height="180"></canvas>
+
+  <div class="controls">
+    <button onclick="setTime('morning')">☀️ ช่วงเช้า (สดใส)</button>
+    <button onclick="setTime('night')">🌙 ช่วงกลางคืน (อบอุ่น)</button>
+    <button onclick="triggerGlitch()">⚡ ทดสอบ Glitch (ความจริง)</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    let timeOfDay = 'morning';
+    let glitchTimer = 0;
+    let dustParticles = [];
+
+    // สร้างละอองฝุ่นลอยในแสงแดด
+    for (let i = 0; i < 20; i++) {
+      dustParticles.push({
+        x: Math.random() * 320,
+        y: Math.random() * 140,
+        speedX: (Math.random() - 0.5) * 0.15,
+        speedY: (Math.random() - 0.5) * 0.15
+      });
+    }
+
+    function setTime(time) {
+      timeOfDay = time;
+    }
+
+    function triggerGlitch() {
+      glitchTimer = 25; // สัญญาณรบกวนนาน 25 เฟรม
+    }
+
+    // ฟังก์ชันวาดสี่เหลี่ยมพิกเซลแบบแม่นยำ
+    function drawPixelRect(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
+    }
+
+    function drawRoom() {
+      // 1. สีผนังห้อง (เปลี่ยนตามช่วงเวลา)
+      const wallColor = timeOfDay === 'morning' ? '#f5efe6' : '#2a2d3d';
+      const wallShadow = timeOfDay === 'morning' ? '#e6dec8' : '#1f222e';
+      drawPixelRect(0, 0, 320, 140, wallColor);
+      
+      // ขอบบัวผนังด้านบนและล่าง
+      drawPixelRect(0, 0, 320, 10, wallShadow);
+      drawPixelRect(0, 134, 320, 6, wallShadow);
+
+      // 2. พื้นไม้สีอ่อน
+      const floorBase = timeOfDay === 'morning' ? '#d4b483' : '#3d332a';
+      const floorLine = timeOfDay === 'morning' ? '#bfa071' : '#2b241d';
+      drawPixelRect(0, 140, 320, 40, floorBase);
+      for (let y = 140; y < 180; y += 8) {
+        drawPixelRect(0, y, 320, 1, floorLine);
+      }
+
+      // 3. หน้าต่างบานใหญ่ (ฝั่งซ้าย)
+      const skyColor = timeOfDay === 'morning' ? '#a8d8ea' : '#131624';
+      drawPixelRect(30, 25, 70, 65, '#8c7a6b'); // กรอบไม้
+      drawPixelRect(34, 29, 62, 57, skyColor);  // ท้องฟ้า
+      // ซี่หน้าต่าง
+      drawPixelRect(64, 29, 2, 57, '#8c7a6b');
+      drawPixelRect(34, 56, 62, 2, '#8c7a6b');
+
+      // แสงแดดส่องทะลุหน้าต่าง (เฉพาะช่วงเช้า)
+      if (timeOfDay === 'morning') {
+        ctx.fillStyle = 'rgba(255, 248, 220, 0.25)';
+        ctx.beginPath();
+        ctx.moveTo(34, 29);
+        ctx.lineTo(96, 29);
+        ctx.lineTo(130, 140);
+        ctx.lineTo(50, 140);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 4. เตียงนอนผู้ป่วย/พักฟื้น (ตรงกลางค่อนซ้าย)
+      // หัวเตียงและโครงเหล็ก
+      drawPixelRect(110, 85, 4, 58, '#7a8288');
+      drawPixelRect(185, 105, 4, 38, '#7a8288');
+      drawPixelRect(110, 122, 79, 6, '#7a8288');
+      // ฟูกและผ้าปูสีขาว
+      drawPixelRect(114, 110, 71, 12, '#ffffff');
+      drawPixelRect(114, 118, 71, 4, '#dce3e6');
+      // หมอน
+      drawPixelRect(116, 104, 18, 6, '#f0f4f7');
+      // ผ้าห่มสีฟ้าพาสเทล
+      const blanketColor = timeOfDay === 'morning' ? '#95b8d1' : '#3a4f66';
+      drawPixelRect(138, 109, 47, 14, blanketColor);
+
+      // 5. โต๊ะข้างเตียง + โคมไฟ + ถ้วยชา
+      drawPixelRect(195, 112, 24, 30, '#b5946b'); // ตัวโต๊ะ
+      drawPixelRect(197, 115, 20, 10, '#9e7f59'); // ลิ้นชัก (ที่เก็บสมุดวาดภาพ)
+      drawPixelRect(205, 119, 4, 2, '#f5efe6');  // มือจับลิ้นชัก
+
+      // โคมไฟหัวเตียง
+      drawPixelRect(202, 108, 10, 4, '#5c586b'); // ฐานโคมไฟ
+      drawPixelRect(206, 100, 2, 8, '#5c586b');  // ก้านโคมไฟ
+      drawPixelRect(200, 92, 14, 8, timeOfDay === 'morning' ? '#e8d5b7' : '#ffdf85'); // โป๊ะโคมไฟ
+      
+      // แสงไฟอุ่นๆ ตอนกลางคืน
+      if (timeOfDay === 'night') {
+        ctx.fillStyle = 'rgba(255, 210, 100, 0.2)';
+        ctx.beginPath();
+        ctx.arc(207, 96, 35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // ถ้วยชาคาโมมายล์เล็กๆ บนโต๊ะ
+      drawPixelRect(212, 109, 4, 3, '#ffffff');
+
+      // 6. เบาะแสลับ: ช่องเสียบสายเคเบิลปริศนาบนผนังข้างเตียง
+      drawPixelRect(118, 72, 12, 10, '#b0b5ba');
+      drawPixelRect(121, 75, 6, 4, '#222222');
+      // ไฟสถานะสีเขียว/แดงกระพริบ
+      const ledColor = glitchTimer > 0 ? '#ff3b3b' : '#4cd137';
+      drawPixelRect(128, 74, 1, 1, ledColor);
+
+      // 7. ชั้นวางของและต้นไม้กระถางเล็ก (ฝั่งขวา)
+      drawPixelRect(250, 50, 45, 4, '#9e7f59');
+      // กระถางต้นไม้สีขาว
+      drawPixelRect(260, 42, 8, 8, '#d98a6c');
+      drawPixelRect(262, 36, 4, 6, '#6ab04c');
+      drawPixelRect(260, 38, 8, 2, '#6ab04c');
+      // กองหนังสือ
+      drawPixelRect(275, 46, 14, 4, '#546de5');
+      drawPixelRect(276, 42, 12, 4, '#e15f41');
+
+      // 8. ประตูทางออกสู่โถงทางเดิน (ขวาสุด)
+      drawPixelRect(265, 68, 38, 72, '#8c7a6b');
+      drawPixelRect(268, 71, 32, 69, '#b5946b');
+      drawPixelRect(272, 105, 3, 3, '#f5efe6'); // ลูกบิดประตู
+
+      // 9. วาดละอองฝุ่นลอยในอากาศ
+      if (timeOfDay === 'morning') {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+        dustParticles.forEach(p => {
+          p.x += p.speedX;
+          p.y += p.speedY;
+          if (p.x < 30) p.x = 130;
+          if (p.x > 130) p.x = 30;
+          if (p.y < 29) p.y = 135;
+          if (p.y > 135) p.y = 29;
+          drawPixelRect(p.x, p.y, 1, 1, '#ffffff');
+        });
+      }
+
+      // 10. เอฟเฟกต์ Glitch สัญญาณรบกวน (เมื่อกดปุ่มทดสอบ หรือตอนตัดเข้าฉากความจริง)
+      if (glitchTimer > 0) {
+        glitchTimer--;
+        // สุ่มดึงภาพบางแถบมาเลื่อนตำแหน่ง
+        for (let i = 0; i < 6; i++) {
+          let sliceY = Math.random() * 180;
+          let sliceH = Math.random() * 15 + 2;
+          let offsetX = (Math.random() - 0.5) * 20;
+          ctx.drawImage(canvas, 0, sliceY, 320, sliceH, offsetX, sliceY, 320, sliceH);
+        }
+        // ทับด้วยฟิลเตอร์สีฟ้า/แดงจางๆ
+        ctx.fillStyle = 'rgba(0, 255, 255, 0.15)';
+        ctx.fillRect(0, 0, 320, 180);
+      }
+    }
+
+    function gameLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawRoom();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // เริ่มรันภาพพื้นหลัง
+    gameLoop();
+  </script>
+</body>
+</html>
