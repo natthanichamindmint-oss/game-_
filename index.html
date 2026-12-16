@@ -624,7 +624,32 @@
     function closeDialogue() {
       document.getElementById('dialogueBox').style.display = 'none';
     }
+    function showNotice(text) {
+      document.getElementById('modalText').innerText = text;
+      document.getElementById('modalBox').style.display = 'block';
+    }
+    function closeModal() { document.getElementById('modalBox').style.display = 'none'; }
 
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let petals = new Array();
+    for (let i = 0; i < 30; i++) {
+      petals.push({
+        x: Math.random() * 320, y: Math.random() * 180,
+        speedX: (Math.random() - 0.2) * 0.25, speedY: Math.random() * 0.2 + 0.08,
+        size: Math.random() > 0.6 ? 2 : 1
+      });
+    }
+
+    function gameLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (currentScene === 'title') {
+        petals.forEach(p => {
+          p.x += p.speedX; p.y += p.speedY;
+          if (p.y > 180) { p.y = -2; p.x = Math.random() * 320; }
+          if (p.x > 320) p.x = 0;
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.8)';
+          ctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
         });
       }
       requestAnimationFrame(gameLoop);
@@ -634,3 +659,4 @@
   </script>
 </body>
 </html>
+
