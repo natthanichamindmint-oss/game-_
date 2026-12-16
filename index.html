@@ -29,11 +29,11 @@
       overflow: hidden;
     }
 
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      image-rendering: pixelated;
+    /* แอนิเมชันทำให้ภาพหน้าปกขยับหายใจและลอยเบาๆ */
+    @keyframes coverBreathe {
+      0% { transform: scale(1.02) translateY(0px); }
+      50% { transform: scale(1.04) translateY(-4px); }
+      100% { transform: scale(1.02) translateY(0px); }
     }
 
     /* พื้นหลังหน้าเมนูหลัก ใช้รูปภาพจริงของคุณ */
@@ -43,54 +43,51 @@
       left: 0;
       width: 100%;
       height: 100%;
+      /* นำชื่อไฟล์รูปของคุณมาใส่แทนคำด้านล่างนี้ */
       background-image: url('file_00000000572c8211a7d1971a2e48416d.png');
-      background-size: cover;
+      background-size: 100% 100%;
       background-position: center;
+      animation: coverBreathe 6s ease-in-out infinite;
     }
 
-    /* ปุ่มเมนูวางทับตำแหน่งปุ่มในรูปภาพ */
-    .menu-buttons {
+    /* ปุ่มกดแบบใส วางทาบพอดีกับปุ่มในรูปภาพ ไม่บังตัวหนังสือเดิม */
+    .menu-hotspots {
       position: absolute;
-      bottom: 22px;
-      right: 36px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      top: 222px;
+      right: 34px;
       width: 185px;
-    }
-
-    .menu-btn {
-      background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(2px);
-      border: 1px solid rgba(56, 189, 248, 0.6);
-      color: #ffffff;
-      padding: 5px 10px;
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.2s;
+      height: 205px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      border-radius: 4px;
+      justify-content: space-between;
+      z-index: 5;
     }
 
-    .menu-btn:hover {
-      background: rgba(56, 189, 248, 0.35);
-      border-color: #7dd3fc;
-      box-shadow: 0 0 15px rgba(56, 189, 248, 0.8);
-      transform: scale(1.03);
+    .hotspot-btn {
+      width: 100%;
+      height: 36px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
     }
 
-    .menu-btn-th {
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
+    .hotspot-btn:hover, .hotspot-btn:active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(125, 211, 252, 0.9);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.7), inset 0 0 10px rgba(56, 189, 248, 0.5);
     }
 
-    .menu-btn-en {
-      font-size: 8px;
-      color: #bae6fd;
-      letter-spacing: 1.5px;
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      pointer-events: none;
+      z-index: 2;
     }
 
     /* ปุ่มควบคุมตอนอยู่ในฉากห้องพักฟื้น */
@@ -135,29 +132,19 @@
 <body>
 
   <div class="game-container">
-    <canvas id="gameCanvas" width="320" height="180"></canvas>
-
-    <!-- หน้าจอเมนูหลัก (แสดงรูป cover.png ของคุณ) -->
+    <!-- หน้าจอเมนูหลัก -->
     <div id="titleUI">
-      <div class="menu-buttons">
-        <button class="menu-btn" onclick="startGame()">
-          <span class="menu-btn-th">▶ เริ่มเกม</span>
-          <span class="menu-btn-en">NEW GAME</span>
-        </button>
-        <button class="menu-btn" onclick="showNotice('ยังไม่มีข้อมูลเซฟในระบบ (No Save Data)')">
-          <span class="menu-btn-th">โหลดเกม</span>
-          <span class="menu-btn-en">LOAD GAME</span>
-        </button>
-        <button class="menu-btn" onclick="showNotice('ระดับเสียง: 100% | ความเร็วข้อความ: ปกติ')">
-          <span class="menu-btn-th">ตั้งค่า</span>
-          <span class="menu-btn-en">SETTINGS</span>
-        </button>
-        <button class="menu-btn" onclick="showNotice('ANDROID NO.09: โปรเจกต์เกมแนว 2D Narrative RPG & Sci-Fi Mystery')">
-          <span class="menu-btn-th">เกี่ยวกับเกม</span>
-          <span class="menu-btn-en">ABOUT</span>
-        </button>
+      <div class="menu-hotspots">
+        <button class="hotspot-btn" title="เริ่มเกม" onclick="startGame()"></button>
+        <button class="hotspot-btn" title="โหลดเกม" onclick="showNotice('ยังไม่มีข้อมูลเซฟในระบบ (No Save Data)')"></button>
+        <button class="hotspot-btn" title="ตั้งค่า" onclick="showNotice('ระดับเสียง: 100% | ความเร็วข้อความ: ปกติ')"></button>
+        <button class="hotspot-btn" title="เกี่ยวกับเกม" onclick="showNotice('ANDROID NO.09: โปรเจกต์เกมแนว 2D Narrative RPG & Sci-Fi Mystery')"></button>
+        <button class="hotspot-btn" title="ออกเกม" onclick="showNotice('ขอบคุณที่แวะเข้ามาในความทรงจำของหมายเลข 09')"></button>
       </div>
     </div>
+
+    <!-- เลเยอร์สำหรับวาดเอฟเฟกต์ขยับได้ และฉากห้องพักฟื้น -->
+    <canvas id="gameCanvas" width="320" height="180"></canvas>
 
     <!-- กล่องข้อความแจ้งเตือน -->
     <div id="modalBox">
@@ -181,7 +168,22 @@
     let currentScene = 'title';
     let timeOfDay = 'morning';
     let glitchTimer = 0;
+    let frameCount = 0;
 
+    // ละอองแสงและกลีบดอกไม้หน้าเมนูหลัก
+    let petals = [];
+    for (let i = 0; i < 35; i++) {
+      petals.push({
+        x: Math.random() * 320,
+        y: Math.random() * 180,
+        speedX: (Math.random() - 0.2) * 0.25,
+        speedY: Math.random() * 0.2 + 0.08,
+        size: Math.random() > 0.6 ? 2 : 1,
+        type: Math.random() > 0.4 ? 'light' : 'petal'
+      });
+    }
+
+    // ละอองฝุ่นในห้องพักฟื้น
     let dustParticles = [];
     for (let i = 0; i < 20; i++) {
       dustParticles.push({
@@ -197,6 +199,43 @@
       ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
     }
 
+    // เอฟเฟกต์ขยับได้บนหน้าปก
+    function drawTitleEffects() {
+      // เส้นกราฟชีพจรสีฟ้าเรืองแสงขยับทับบนหน้าจอฝั่งซ้าย
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.9)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(6, 75);
+      ctx.lineTo(18, 75);
+      let pulse = Math.sin(frameCount * 0.18) * 6;
+      ctx.lineTo(22, 75 - pulse);
+      ctx.lineTo(25, 75 + pulse);
+      ctx.lineTo(29, 75);
+      ctx.lineTo(42, 75);
+      ctx.stroke();
+
+      // ไฟกระพริบบนยอดหอคอยไซไฟ
+      let towerGlow = (Math.sin(frameCount * 0.08) + 1) / 2;
+      ctx.fillStyle = `rgba(125, 211, 252, ${towerGlow * 0.9})`;
+      ctx.fillRect(142, 30, 2, 2);
+
+      // กลีบดอกไม้และละอองแสงลอยไปมา
+      petals.forEach(p => {
+        p.x += p.speedX + Math.sin(frameCount * 0.03 + p.y) * 0.05;
+        p.y += p.speedY;
+        if (p.y > 180) { p.y = -2; p.x = Math.random() * 320; }
+        if (p.x > 320) p.x = 0;
+        if (p.x < 0) p.x = 320;
+
+        if (p.type === 'petal') {
+          drawPixelRect(p.x, p.y, 2, 1, 'rgba(255, 255, 255, 0.9)');
+        } else {
+          drawPixelRect(p.x, p.y, p.size, p.size, 'rgba(125, 211, 252, 0.8)');
+        }
+      });
+    }
+
+    // วาดฉากห้องพักฟื้น
     function drawRoomScene() {
       const wallColor = timeOfDay === 'morning' ? '#f5efe6' : '#2a2d3d';
       const wallShadow = timeOfDay === 'morning' ? '#e6dec8' : '#1f222e';
@@ -317,10 +356,15 @@
     }
 
     function gameLoop() {
+      frameCount++;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      if (currentScene === 'room') {
+
+      if (currentScene === 'title') {
+        drawTitleEffects();
+      } else {
         drawRoomScene();
       }
+
       requestAnimationFrame(gameLoop);
     }
 
